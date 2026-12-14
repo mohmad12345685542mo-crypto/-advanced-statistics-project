@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Advanced Statistics & Probability</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header class="header">
+    <div class="container header-inner">
+      <div>
+        <h1 class="title">Advanced Statistics and Probability</h1>
+        <p class="subtitle">Confidence Intervals, Hypothesis Testing & Sampling Distributions</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main">
+
+    <!-- 3 Main Parts Switcher -->
+    <div class="part-tabs">
+      <button id="btnPart1" onclick="switchPart(1)" class="part-btn active">
+        <span class="tag">Estimation</span>
+        <strong>Part 1: Confidence Intervals</strong>
+      </button>
+
+      <button id="btnPart2" onclick="switchPart(2)" class="part-btn">
+        <span class="tag">Inference</span>
+        <strong>Part 2: Test of Hypothesis</strong>
+      </button>
+
+      <button id="btnPart3" onclick="switchPart(3)" class="part-btn">
+        <span class="tag">Probability</span>
+        <strong>Part 3: Sampling Distributions</strong>
+      </button>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- PART 1: CONFIDENCE INTERVALS               -->
+    <!-- ========================================== -->
+    <section id="sectionPart1" class="card">
+      <div class="card-head blue-head">
+        <div>
+          <h2>Construct Confidence Intervals</h2>
+          <p>Calculate lower & upper bounds with visual interval plots.</p>
+        </div>
+        <button onclick="loadPosterPresetsCI()" class="btn btn-blue">Load Poster Example</button>
+      </div>
+
+      <div class="sub-tabs">
+        <button id="ciTabMean" onclick="switchCIType('mean')" class="sub-btn active-blue">Mean (μ)</button>
+        <button id="ciTabVar" onclick="switchCIType('variance')" class="sub-btn">Variance (σ²)</button>
+        <button id="ciTabProp" onclick="switchCIType('proportion')" class="sub-btn">Proportion (p)</button>
+      </div>
+
+      <div class="card-body grid-2">
+        <div class="form-col">
+          <div id="ciRawDataBox" class="raw-box">
+            <label>Optional: Raw Sample Data (comma-separated)</label>
+            <div class="row">
+              <input type="text" id="ciRawInput" placeholder="12.1, 13.4, 11.8, 14.2" />
+              <button onclick="parseRawData('ci')" class="btn btn-dark">Auto-Fill</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Confidence Level (0.0001 to 0.9999)</label>
+            <input type="number" step="0.01" min="0.0001" max="0.9999" id="ciConfLevel" value="0.95" oninput="calculateCI()" />
+          </div>
+
+          <div id="ciInputsMean" class="form-col">
+            <div class="field">
+              <label>Population Standard Deviation (σ)</label>
+              <select id="ciSigmaKnown" onchange="calculateCI()">
+                <option value="known" selected>Known σ (Z-distribution)</option>
+                <option value="unknown">Unknown σ (t-distribution)</option>
+              </select>
+            </div>
+            <div class="grid-3">
+              <div class="field">
+                <label>Mean (x̄)</label>
+                <input type="number" step="any" id="ciMeanXbar" value="13.0" oninput="calculateCI()" />
+              </div>
+              <div class="field">
+                <label>Std Dev (σ/s)</label>
+                <input type="number" step="any" id="ciMeanStd" value="3.0" min="0.0001" oninput="calculateCI()" />
+              </div>
+              <div class="field">
+                <label>Size (n)</label>
+                <input type="number" step="1" id="ciMeanN" value="24" min="2" oninput="calculateCI()" />
+              </div>
+            </div>
+          </div>
+
+          <div id="ciInputsVar" class="grid-2 hidden">
+            <div class="field">
+              <label>Sample Variance (s²)</label>
+              <input type="number" step="any" id="ciVarS2" value="10.65" min="0.0001" oninput="calculateCI()" />
+            </div>
+            <div class="field">
+              <label>Sample Size (n)</label>
+              <input type="number" step="1" id="ciVarN" value="25" min="2" oninput="calculateCI()" />
+            </div>
+          </div>
+
+          <div id="ciInputsProp" class="grid-2 hidden">
+            <div class="field">
+              <label>Successes (x)</label>
+              <input type="number" step="1" id="ciPropX" value="20" min="0" oninput="calculateCI()" />
+            </div>
+            <div class="field">
+              <label>Sample Size (n)</label>
+              <input type="number" step="1" id="ciPropN" value="40" min="1" oninput="calculateCI()" />
+            </div>
+          </div>
+
+          <button onclick="calculateCI()" class="btn btn-blue full">Compute Confidence Interval</button>
+        </div>
+
+        <div class="output-col">
+          <div class="row between">
+            <h3 id="ciResultHeading">CI for Mean (μ)</h3>
+            <span id="ciMethodBadge" class="badge badge-blue">Z-Interval</span>
+          </div>
+
+          <div class="bounds-box">
+            <p id="ciBoundsText" class="bounds-main">Lower = 11.80, Upper = 14.20</p>
+            <p id="ciPointEstText" class="bounds-sub">Point Estimate: 13.00 | Margin of Error: ±1.20</p>
+          </div>
+
+          <div class="canvas-box">
+            <canvas id="ciCanvas" width="600" height="190"></canvas>
+          </div>
+
+          <div class="note blue-note">
+            <strong>Statistical Conclusion:</strong>
+            <p id="ciConclusionText">We are 95% confident that the true population mean (μ) lies between 11.80 and 14.20.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- PART 2: TEST OF HYPOTHESIS                 -->
+    <!-- ========================================== -->
+    <section id="sectionPart2" class="card hidden">
+      <div class="card-head green-head">
+        <div>
+          <h2>Conduct Hypothesis Tests</h2>
+          <p>Test statistical claims, compute P-values, and visualize rejection regions.</p>
+        </div>
+        <button onclick="loadExampleHT()" class="btn btn-green">Load Sample Test</button>
+      </div>
+
+      <div class="sub-tabs">
+        <button id="htTabMean" onclick="switchHTType('mean')" class="sub-btn active-green">Mean (μ)</button>
+        <button id="htTabVar" onclick="switchHTType('variance')" class="sub-btn">Variance (σ²)</button>
+        <button id="htTabProp" onclick="switchHTType('proportion')" class="sub-btn">Proportion (p)</button>
+      </div>
+
+      <div class="card-body grid-2">
+        <div class="form-col">
+          <div id="htRawDataBox" class="raw-box">
+            <label>Optional: Raw Sample Data (comma-separated)</label>
+            <div class="row">
+              <input type="text" id="htRawInput" placeholder="52, 49, 55, 51, 54" />
+              <button onclick="parseRawData('ht')" class="btn btn-dark">Auto-Fill</button>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label>Significance Level (α: 0.0001 to 0.9999)</label>
+              <input type="number" step="0.01" min="0.0001" max="0.9999" id="htAlpha" value="0.05" oninput="calculateHT()" />
+            </div>
+            <div class="field">
+              <label>Alternative (H₁)</label>
+              <select id="htTail" onchange="calculateHT()">
+                <option value="two" selected>Two-Tailed (≠)</option>
+                <option value="right">Right-Tailed (&gt;)</option>
+                <option value="left">Left-Tailed (&lt;)</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="htInputsMean" class="form-col">
+            <div class="field">
+              <label>Population Std Dev (σ)</label>
+              <select id="htSigmaKnown" onchange="calculateHT()">
+                <option value="unknown" selected>Unknown σ (t-Test)</option>
+                <option value="known">Known σ (Z-Test)</option>
+              </select>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label>Null Mean (μ₀)</label>
+                <input type="number" step="any" id="htMeanMu0" value="50" oninput="calculateHT()" />
+              </div>
+              <div class="field">
+                <label>Sample Mean (x̄)</label>
+                <input type="number" step="any" id="htMeanXbar" value="53.2" oninput="calculateHT()" />
+              </div>
+              <div class="field">
+                <label>Std Dev (s/σ)</label>
+                <input type="number" step="any" id="htMeanStd" value="6.5" min="0.0001" oninput="calculateHT()" />
+              </div>
+              <div class="field">
+                <label>Sample Size (n)</label>
+                <input type="number" step="1" id="htMeanN" value="25" min="2" oninput="calculateHT()" />
+              </div>
+            </div>
+          </div>
+
+          <div id="htInputsVar" class="grid-3 hidden">
+            <div class="field">
+              <label>Null Var (σ₀²)</label>
+              <input type="number" step="any" id="htVarSigma0" value="10" min="0.0001" oninput="calculateHT()" />
+            </div>
+            <div class="field">
+              <label>Sample Var (s²)</label>
+              <input type="number" step="any" id="htVarS2" value="16.5" min="0.0001" oninput="calculateHT()" />
+            </div>
+            <div class="field">
+              <label>Size (n)</label>
+              <input type="number" step="1" id="htVarN" value="20" min="2" oninput="calculateHT()" />
+            </div>
+          </div>
+
+          <div id="htInputsProp" class="grid-3 hidden">
+            <div class="field">
+              <label>Null Prop (p₀)</label>
+              <input type="number" step="0.01" id="htPropP0" value="0.50" min="0.01" max="0.99" oninput="calculateHT()" />
+            </div>
+            <div class="field">
+              <label>Successes (x)</label>
+              <input type="number" step="1" id="htPropX" value="62" min="0" oninput="calculateHT()" />
+            </div>
+            <div class="field">
+              <label>Size (n)</label>
+              <input type="number" step="1" id="htPropN" value="100" min="1" oninput="calculateHT()" />
+            </div>
+          </div>
+
+          <button onclick="calculateHT()" class="btn btn-green full">Run Hypothesis Test</button>
+        </div>
+
+        <div class="output-col">
+          <div class="hypo-bar">
+            <span id="htHypoText" class="mono">H₀: μ = 50 | H₁: μ ≠ 50</span>
+            <span id="htTestTypeBadge" class="badge badge-green">One-Sample t-Test</span>
+          </div>
+
+          <div id="htDecisionBanner" class="decision reject">
+            <div>
+              <span class="dec-label">Decision at α = 0.05</span>
+              <strong id="htDecisionTitle" class="dec-title">Reject H₀ (Significant)</strong>
+            </div>
+            <div class="stat-box mono">
+              <div>Stat: <strong id="htStatVal">t = 2.462</strong></div>
+              <div>P-val: <strong id="htPVal">0.0214</strong></div>
+            </div>
+          </div>
+
+          <div class="canvas-box">
+            <canvas id="htCanvas" width="600" height="200"></canvas>
+          </div>
+
+          <div class="note green-note">
+            <strong>Statistical Conclusion:</strong>
+            <p id="htConclusionText">Since P-value (0.0214) ≤ α (0.05), we reject the null hypothesis H₀.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- PART 3: SAMPLING DISTRIBUTIONS             -->
+    <!-- ========================================== -->
+    <section id="sectionPart3" class="card hidden">
+      <div class="card-head purple-head">
+        <div>
+          <h2>Sampling Distributions & Probabilities</h2>
+          <p>Compute exact probabilities for Sample Mean (x̄), Sample Variance (s²), and Proportion (p̂).</p>
+        </div>
+        <button onclick="loadLectureExampleSD()" class="btn btn-purple">Load Lecture Example</button>
+      </div>
+
+      <div class="sub-tabs">
+        <button id="sdTabMean" onclick="switchSDType('mean')" class="sub-btn active-purple">Sample Mean (x̄)</button>
+        <button id="sdTabVar" onclick="switchSDType('variance')" class="sub-btn">Sample Variance (s²)</button>
+        <button id="sdTabProp" onclick="switchSDType('proportion')" class="sub-btn">Sample Proportion (p̂)</button>
+      </div>
+
+      <div class="card-body grid-2">
+        <!-- Inputs -->
+        <div class="form-col">
+
+          <!-- Mean Sampling Inputs -->
+          <div id="sdInputsMean" class="form-col">
+            <div class="field">
+              <label>Population Std Dev (σ)</label>
+              <select id="sdSigmaKnown" onchange="calculateSD()">
+                <option value="known" selected>Known σ (Z-Distribution)</option>
+                <option value="unknown">Unknown σ, use s (t-Distribution)</option>
+              </select>
+            </div>
+            <div class="grid-3">
+              <div class="field">
+                <label>Pop Mean (μ)</label>
+                <input type="number" step="any" id="sdMeanMu" value="3.2" oninput="calculateSD()" />
+              </div>
+              <div class="field">
+                <label>Std Dev (σ or s)</label>
+                <input type="number" step="any" id="sdMeanStd" value="64" min="0.0001" oninput="calculateSD()" />
+              </div>
+              <div class="field">
+                <label>Sample Size (n)</label>
+                <input type="number" step="1" id="sdMeanN" value="5" min="2" oninput="calculateSD()" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Variance Sampling Inputs -->
+          <div id="sdInputsVar" class="grid-2 hidden">
+            <div class="field">
+              <label>Population Variance (σ²)</label>
+              <input type="number" step="any" id="sdVarSigma2" value="4" min="0.0001" oninput="calculateSD()" />
+            </div>
+            <div class="field">
+              <label>Sample Size (n)</label>
+              <input type="number" step="1" id="sdVarN" value="8" min="2" oninput="calculateSD()" />
+            </div>
+          </div>
+
+          <!-- Proportion Sampling Inputs -->
+          <div id="sdInputsProp" class="grid-2 hidden">
+            <div class="field">
+              <label>Population Proportion (p)</label>
+              <input type="number" step="0.01" id="sdPropP" value="0.50" min="0.01" max="0.99" oninput="calculateSD()" />
+            </div>
+            <div class="field">
+              <label>Sample Size (n)</label>
+              <input type="number" step="1" id="sdPropN" value="100" min="1" oninput="calculateSD()" />
+            </div>
+          </div>
+
+          <!-- Condition Type -->
+          <div class="field">
+            <label>Probability Type</label>
+            <select id="sdCond" onchange="toggleSDBounds(); calculateSD();">
+              <option value="less">Less than: P(Stat ≤ a)</option>
+              <option value="greater" selected>Greater than: P(Stat ≥ a)</option>
+              <option value="between">Between: P(a &lt; Stat &lt; b)</option>
+            </select>
+          </div>
+
+          <!-- Bounds a and b -->
+          <div class="grid-2">
+            <div class="field">
+              <label id="sdLabelA">Value (a)</label>
+              <input type="number" step="any" id="sdValA" value="2.2" oninput="calculateSD()" />
+            </div>
+            <div id="sdBoxB" class="field hidden">
+              <label>Upper Value (b)</label>
+              <input type="number" step="any" id="sdValB" value="6" oninput="calculateSD()" />
+            </div>
+          </div>
+
+          <button onclick="calculateSD()" class="btn btn-purple full">Calculate Probability</button>
+        </div>
+
+        <!-- Output -->
+        <div class="output-col">
+          <div class="row between">
+            <h3 id="sdResultHeading">Probability for Sample Mean (x̄)</h3>
+            <span id="sdDistBadge" class="badge badge-purple">Z ~ N(0, 1)</span>
+          </div>
+
+          <div class="prob-box">
+            <p id="sdProbText" class="bounds-main">P(x̄ ≥ 2.2) = 0.5139</p>
+            <p id="sdStdText" class="bounds-sub mono">Standardized: P(Z ≥ -0.035)</p>
+          </div>
+
+          <div class="canvas-box">
+            <canvas id="sdCanvas" width="600" height="200"></canvas>
+          </div>
+
+          <div class="note purple-note">
+            <strong>Step-by-Step Formula:</strong>
+            <p id="sdFormulaText" class="mono">Z = (2.2 - 3.2) / (64 / √5) = -0.035 → 1 - CDF = 0.5139</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <p>Thank you, Dr/ Mohamed E. Sobh</p>
+  </footer>
+
+  <script src="main.js"></script>
+</body>
+</html>
